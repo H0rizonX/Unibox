@@ -1,92 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import type React from "react";
+import { useState, useEffect } from "react";
 
+// 各国语言的“你好”列表
 const greetings = [
-  { text: "你好", lang: "中文" },
-  { text: "Hello", lang: "English" },
-  { text: "こんにちは", lang: "日本語" },
-  { text: "안녕하세요", lang: "한국어" },
-  { text: "Bonjour", lang: "Français" },
-  { text: "Hola", lang: "Español" },
-  { text: "Привет", lang: "Русский" },
-  { text: "مرحبا", lang: "العربية" },
-  { text: "नमस्ते", lang: "हिन्दी" },
-  { text: "Ciao", lang: "Italiano" },
-  { text: "Hallo", lang: "Deutsch" },
-  { text: "Olá", lang: "Português" },
+  "你好",
+  "Hello",
+  "Bonjour",
+  "Hola",
+  "こんにちは",
+  "안녕하세요",
+  "Ciao",
+  "Hallo",
+  "Olá",
+  "Здравствуйте",
 ];
 
-const SWITCH_INTERVAL = 300;
-
-const LandingPage = () => {
+const LandingPage: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setIsVisible(false);
-      setTimeout(() => {
-        setCurrentIndex((prev) => (prev + 1) % greetings.length);
-        setIsVisible(true);
-      }, 400);
-    }, SWITCH_INTERVAL);
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % greetings.length);
+    }, 200);
 
-    return () => clearInterval(timer);
+    return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="relative flex h-svh w-full items-center justify-center overflow-hidden bg-black">
-      <div
-        className="relative z-10 text-center transition-opacity duration-300"
-        style={{
-          opacity: isVisible ? 1 : 0,
-        }}
-      >
-        <h1
-          key={currentIndex}
-          className="glow-text text-5xl font-light tracking-wide text-white sm:text-3xl md:text-4xl lg:text-4xl"
-          style={{
-            animation: "glowPulse 1s ease-in-out infinite",
-          }}
-        >
-          {greetings[currentIndex].text}
+    // 1. 外层容器：让整个文本块在屏幕正中心（总体居中）
+    <div className="w-full h-screen bg-black text-white flex items-center justify-center overflow-hidden">
+      {/* 2. 内层容器：固定宽度并左对齐，确保圆点起始位置绝对稳定，文字向右延伸 */}
+      <div className="w-[320px] md:w-[580px] text-left">
+        <h1 className="text-3xl md:text-6xl font-extrabold tracking-widest">
+          <span className="drop-shadow-[0_0_20px_rgba(255,255,255,0.8)]">
+            · {greetings[currentIndex]}
+          </span>
         </h1>
-        {/*  <p className="glow-subtext mt-6 text-sm font-light tracking-[0.3em] uppercase text-white/50 sm:text-base">
-          {greetings[currentIndex].lang}
-          </p> */}
       </div>
-
-      <style>{`
-        .glow-text {
-          text-shadow:
-            0 0 10px rgba(255, 255, 255, 0.8),
-            0 0 20px rgba(255, 255, 255, 0.6),
-            0 0 40px rgba(255, 255, 255, 0.4),
-            0 0 80px rgba(255, 255, 255, 0.2);
-        }
-        .glow-subtext {
-          text-shadow:
-            0 0 8px rgba(255, 255, 255, 0.4),
-            0 0 16px rgba(255, 255, 255, 0.2);
-        }
-        @keyframes glowPulse {
-          0%, 100% {
-            text-shadow:
-              0 0 10px rgba(255, 255, 255, 0.8),
-              0 0 20px rgba(255, 255, 255, 0.6),
-              0 0 40px rgba(255, 255, 255, 0.4),
-              0 0 80px rgba(255, 255, 255, 0.2);
-          }
-          50% {
-            text-shadow:
-              0 0 15px rgba(255, 255, 255, 1),
-              0 0 30px rgba(255, 255, 255, 0.8),
-              0 0 60px rgba(255, 255, 255, 0.5),
-              0 0 100px rgba(255, 255, 255, 0.3);
-          }
-        }
-      `}</style>
     </div>
   );
 };
