@@ -205,6 +205,35 @@ html:has(#theme-toggle:focus-visible) .theme-switch {
   outline-offset: 3px;
 }
 
+/* Hero marquee — two identical halves make the loop seamless */
+@keyframes marquee-forward {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-backward {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.marquee-track--forward {
+  animation: marquee-forward var(--marquee-duration, 40s) linear infinite;
+}
+.marquee-track--backward {
+  animation: marquee-backward var(--marquee-duration, 40s) linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -212,5 +241,10 @@ html:has(#theme-toggle:focus-visible) .theme-switch {
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
     transition-duration: 0.01ms;
+  }
+  .marquee-track,
+  .marquee-track--forward,
+  .marquee-track--backward {
+    animation: none;
   }
 }
