@@ -5,8 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  --font-heading: var(--font-serif);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+    Arial, sans-serif;
+  --font-serif:
+    Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -125,5 +130,87 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+:root {
+  /* editorial monochrome — print on paper */
+  --paper: #f5f3ee;
+  --surface: #ece9e1;
+  --ink: #141414;
+  --ink-2: rgba(20, 20, 20, 0.7);
+  --ink-3: rgba(20, 20, 20, 0.45);
+  --rule: rgba(20, 20, 20, 0.18);
+  --rule-strong: rgba(20, 20, 20, 0.45);
+
+  /* backward-compatible aliases used by shared components */
+  --bg: var(--paper);
+  --line: var(--rule);
+  --line-strong: var(--rule-strong);
+  --text-1: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --accent: var(--ink);
+  --accent-ink: var(--paper);
+  --r-card: 0px;
+  --r-control: 0px;
+  --r-pill: 999px;
+}
+
+/* night setting — same monochrome system, inverted */
+html:has(#theme-toggle:checked) {
+  --paper: #141414;
+  --surface: #1c1c1c;
+  --ink: #f5f3ee;
+  --ink-2: rgba(245, 243, 238, 0.72);
+  --ink-3: rgba(245, 243, 238, 0.46);
+  --rule: rgba(245, 243, 238, 0.2);
+  --rule-strong: rgba(245, 243, 238, 0.5);
+  --accent: var(--ink);
+  --accent-ink: var(--paper);
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.theme-day {
+  display: inline;
+}
+.theme-night {
+  display: none;
+}
+html:has(#theme-toggle:checked) .theme-day {
+  display: none;
+}
+html:has(#theme-toggle:checked) .theme-night {
+  display: inline;
+}
+
+.editorial-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size 180ms ease;
+}
+.editorial-link:hover,
+.editorial-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+html:has(#theme-toggle:focus-visible) .theme-switch {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
   }
 }
