@@ -206,7 +206,9 @@
 .vh-title__line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.1em;
+  /* 给 g、p、y 这类下伸字母留足空间，避免被遮罩裁掉（负 margin 抵消多余的行距） */
+  padding-bottom: 0.3em;
+  margin-bottom: -0.2em;
 }
 .vh-title__inner {
   display: block;
@@ -216,6 +218,9 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* 渐变只画在元素盒内：盒子必须延伸到下伸部分，否则透明文字会缺一块 */
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
 }
 
 .vh-subtitle {

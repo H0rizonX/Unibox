@@ -1,10 +1,8 @@
 "use client";
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import SiteHeader from "@/components/site-header";
 import { takers } from "@/lib/takers";
 
@@ -16,56 +14,8 @@ const filters: Array<{ value: Filter; label: string }> = [
   { value: "short", label: "队列最短" },
 ];
 
-const marqueeRows = [
-  {
-    text: "NOW PRINTING — 06 TAKERS ONLINE — ",
-    direction: "forward" as const,
-    duration: "38s",
-    parallax: -38,
-  },
-  {
-    text: "林间打印 / 墨鱼 3D / 周长打印局 / 小雨打印室 / 钥匙工坊 / 星尘造物 — ",
-    direction: "backward" as const,
-    duration: "52s",
-    parallax: -12,
-  },
-  {
-    text: "OPEN QUEUE — PICK YOUR PRINTER — ",
-    direction: "forward" as const,
-    duration: "34s",
-    parallax: -66,
-  },
-];
-
 const HomePage = () => {
-  const rootRef = useRef<HTMLElement | null>(null);
-  const heroRef = useRef<HTMLElement | null>(null);
-  const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [filter, setFilter] = useState<Filter>("all");
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      rowRefs.current.forEach((row, index) => {
-        if (!row) return;
-        gsap.to(row, {
-          yPercent: marqueeRows[index].parallax,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.6,
-          },
-        });
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
 
   const visibleTakers =
     filter === "open"
@@ -75,43 +25,8 @@ const HomePage = () => {
         : takers;
 
   return (
-    <main className="min-h-svh bg-[var(--paper)] text-[var(--ink)]" ref={rootRef}>
+    <main className="min-h-svh bg-[var(--paper)] text-[var(--ink)]">
       <SiteHeader active="home" />
-
-      {/* Full-screen marquee, parallaxed on scroll — no intro copy */}
-      <section className="relative overflow-hidden border-b border-[var(--rule)]" ref={heroRef}>
-        <div className="mx-auto flex min-h-svh max-w-[1600px] flex-col justify-center py-24">
-          {marqueeRows.map((row, index) => (
-            <div
-              className="overflow-hidden py-1"
-              key={row.text}
-              ref={(element) => {
-                rowRefs.current[index] = element;
-              }}
-            >
-              <div
-                className={`marquee-track ${
-                  row.direction === "forward" ? "marquee-track--forward" : "marquee-track--backward"
-                }`}
-                style={{ "--marquee-duration": row.duration } as React.CSSProperties}
-              >
-                <span className="whitespace-nowrap font-serif text-[clamp(3rem,9vw,9rem)] font-normal leading-[0.95] tracking-[-0.02em]">
-                  {row.text.repeat(3)}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="whitespace-nowrap font-serif text-[clamp(3rem,9vw,9rem)] font-normal leading-[0.95] tracking-[-0.02em]"
-                >
-                  {row.text.repeat(3)}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <span className="absolute bottom-5 left-5 font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--ink-3)] sm:left-8">
-          scroll ↓
-        </span>
-      </section>
 
       {/* Current takers — avatar + queue state, no platform introduction */}
       <section className="border-b border-[var(--rule)] bg-[var(--surface)]" id="takers">

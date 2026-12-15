@@ -1,28 +1,13 @@
-"use client";
-
-import { useCallback, useEffect, useState } from "react";
 import HomePage from "@/components/home-page";
-import LandingPage from "@/components/landing-page";
+import { HeroSection } from "@/components/space-hero";
 
 export default function Home() {
-  const [showLanding, setShowLanding] = useState(true);
-
-  const handleLandingComplete = useCallback(() => {
-    setShowLanding(false);
-  }, []);
-
-  // Landing 显示期间锁定页面滚动
-  useEffect(() => {
-    document.body.style.overflow = showLanding ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [showLanding]);
-
   return (
     <>
+      {/* 首屏：Three.js 驱动的 Dreamy Voxel Universe */}
+      <HeroSection />
+      {/* 首屏以下：接单列表与页脚 */}
       <HomePage />
-      {showLanding && <LandingPage onComplete={handleLandingComplete} />}
     </>
   );
 }
