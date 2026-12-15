@@ -51,7 +51,7 @@ export function Astronaut() {
   const armIdle = useRef<THREE.Group>(null);
   const glint = useRef<THREE.Sprite>(null);
   const tail = useRef<(THREE.Group | null)[]>([]);
-  const anim = useRef({ look: 0, wave: 0 });
+  const anim = useRef({ look: 0, wave: 0, turn: 0 });
   const hovered = useHeroStore((state) => state.hovered === "astronaut");
   const bubble = useHeroStore((state) => state.bubble);
   const { camera, size } = useThree();
@@ -89,7 +89,7 @@ export function Astronaut() {
           blending: THREE.AdditiveBlending,
         }),
       },
-      temp: { world: new THREE.Vector3(), screen: { x: 0, y: 0, visible: true } },
+      temp: { world: new THREE.Vector3(), screen: { x: 0, y: 0, visible: true }, yaw: 0 },
     }),
     [],
   );
@@ -106,18 +106,31 @@ export function Astronaut() {
   useFrame((state, dt) => {
     const time = state.clock.elapsedTime;
     const a = anim.current;
-    a.look = damp(a.look, hovered || bubble ? 1 : 0, 4, dt);
+    const active = hovered || bubble;
+    a.look = damp(a.look, active ? 1 : 0, 4, dt);
     a.wave = damp(a.wave, hovered && !bubble ? 1 : 0, 5, dt);
     const { look, wave } = a;
 
+    // 打招呼时整个身体一起转向镜头（头部只留一点余量），避免身体和脸朝向不一致
+    if (root.current) {
+      root.current.getWorldPosition(temp.world);
+      const dx = camera.position.x - temp.world.x;
+      const dz = camera.position.z - temp.world.z;
+      // 模型正面是本地 +Z：先求朝向镜头的世界偏航角，再减去根节点的朝向
+      const yaw = Math.atan2(dx, dz) - SCENE.astronaut.facing;
+      // 归一化到 [-π, π]，保证走最短的转身方向
+      temp.yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    }
+    a.turn = damp(a.turn, active ? temp.yaw : 0, 4.5, dt);
+
     if (body.current) {
-      // 身体先转向镜头一部分，剩下的由头部完成
-      body.current.rotation.y = look * 0.7;
+      body.current.rotation.y = a.turn;
       body.current.rotation.z = Math.sin(time * 0.9) * 0.015 * (1 - look);
       body.current.position.y = Math.sin(time * 1.8) * 0.012;
     }
     if (head.current) {
-      head.current.rotation.y = look * 1.7 + Math.sin(time * 0.7) * 0.06 * (1 - look);
+      // 身体已经正对镜头，头部只需要轻微的点头与歪头
+      head.current.rotation.y = look * 0.1 + Math.sin(time * 0.7) * 0.06 * (1 - look);
       head.current.rotation.x = -look * 0.06 + Math.sin(time * 1.1) * 0.02;
       head.current.rotation.z = look * 0.1 + Math.sin(time * 0.9) * 0.02;
     }
