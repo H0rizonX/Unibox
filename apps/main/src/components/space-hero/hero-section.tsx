@@ -1,0 +1,189 @@
+"use client";
+
+import { PerformanceMonitor } from "@react-three/drei";
+import { Canvas } from "@react-three/fiber";
+import gsap from "gsap";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { getForcedQuality, useInitQuality, useViewport } from "./hooks/use-quality";
+import { getLayout } from "./layout";
+import { Scene } from "./scene";
+import { heroAnim, heroStore, useHeroStore } from "./store";
+import "./styles.css";
+import { HeroContent } from "./ui/hero-content";
+import { Hud } from "./ui/hud";
+import { Navigation } from "./ui/navigation";
+import { ScrollHint } from "./ui/scroll-hint";
+
+function supportsWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Dreamy Voxel Universe 首屏：
+ * 底层是 R3F Canvas 驱动的 3D 世界，上层是 HTML/CSS 实现的导航与标题。
+ */
+export function HeroSection() {
+  const container = useRef<HTMLElement>(null);
+  const { width, height, mounted } = useViewport();
+  useInitQuality();
+  const quality = useHeroStore((state) => state.quality);
+  const dpr = useHeroStore((state) => state.dpr);
+  const ready = useHeroStore((state) => state.ready);
+  const [webgl, setWebgl] = useState(true);
+
+  const layout = useMemo(() => getLayout(width, height, quality), [width, height, quality]);
+  const camera = useMemo(
+    () => ({ fov: layout.fov, near: 0.1, far: 1600, position: layout.camera }),
+    [layout],
+  );
+  // 贴图分辨率只跟屏幕尺寸走，避免画质档位变化时重新生成贴图
+  const textureSize = width < 900 ? 512 : width >= 1200 ? 2048 : 1024;
+
+  useEffect(() => {
+    setWebgl(supportsWebGL());
+  }, []);
+
+  // 鼠标位置 → 摄像机视差（归一化到 [-1, 1]）
+  useEffect(() => {
+    const handleMove = (event: PointerEvent) => {
+      heroAnim.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      heroAnim.pointer.y = -((event.clientY / window.innerHeight) * 2 - 1);
+    };
+    const handleLeave = () => {
+      heroAnim.pointer.x = 0;
+      heroAnim.pointer.y = 0;
+    };
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    document.addEventListener("mouseleave", handleLeave);
+    return () => {
+      window.removeEventListener("pointermove", handleMove);
+      document.removeEventListener("mouseleave", handleLeave);
+    };
+  }, []);
+
+  // 悬停可交互对象时切换指针
+  const hovered = useHeroStore((state) => state.hovered);
+  useEffect(() => {
+    document.body.style.cursor = hovered ? "pointer" : "";
+    return () => {
+      document.body.style.cursor = "";
+    };
+  }, [hovered]);
+
+  // 兜底：即使 3D 场景迟迟没有就绪，也按时展示 UI
+  useEffect(() => {
+    const timer = window.setTimeout(() => heroStore.set({ ready: true }), 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // 入场动画：导航 → 标题两行 → 副标题 → 按钮 → 滚动提示，依次出现
+  useEffect(() => {
+    const root = container.current;
+    if (!ready || !root) return;
+    // 帧率很低时也按真实时间推进，避免入场动画被拖慢
+    gsap.ticker.lagSmoothing(0);
+    const ctx = gsap.context(() => {
+      const targets = root.querySelectorAll("[data-vh-anim]");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.set(targets, {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          yPercent: 0,
+          scale: 1,
+          clearProps: "transform",
+        });
+        return;
+      }
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .fromTo(
+          "[data-vh-anim='nav']",
+          { opacity: 0, y: -14 },
+          { opacity: 1, y: 0, duration: 0.9 },
+          0.15,
+        )
+        .fromTo(
+          "[data-vh-anim='line1']",
+          { yPercent: 110 },
+          { yPercent: 0, opacity: 1, duration: 1.0 },
+          0.45,
+        )
+        .fromTo(
+          "[data-vh-anim='line2']",
+          { yPercent: 110 },
+          { yPercent: 0, opacity: 1, duration: 1.0 },
+          0.6,
+        )
+        .fromTo(
+          "[data-vh-anim='subtitle']",
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.8 },
+          1.0,
+        )
+        .fromTo(
+          "[data-vh-anim='play']",
+          { opacity: 0, scale: 0.6 },
+          { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.8)" },
+          1.3,
+        )
+        .fromTo(
+          "[data-vh-anim='trailer']",
+          { opacity: 0, x: -12 },
+          { opacity: 1, x: 0, duration: 0.6 },
+          1.42,
+        )
+        .fromTo(
+          "[data-vh-anim='scroll']",
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.8 },
+          1.9,
+        )
+        .fromTo("[data-vh-anim='dots']", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 2.1);
+    }, root);
+    return () => {
+      ctx.revert();
+      gsap.ticker.lagSmoothing(500, 33);
+    };
+  }, [ready]);
+
+  // 帧率持续偏低时自动降低渲染质量（手动指定档位时不干预）
+  const handleDecline = () => {
+    if (getForcedQuality()) return;
+    const current = heroStore.get();
+    if (current.dpr > 1) heroStore.set({ dpr: 1 });
+    else if (current.quality !== "low") heroStore.set({ quality: "low" });
+  };
+
+  return (
+    <section ref={container} className={`vh-root${ready ? " is-ready" : ""}`}>
+      {mounted && webgl && (
+        <Canvas
+          className="vh-canvas"
+          style={{ position: "absolute", inset: 0 }}
+          shadows={layout.shadows ? "percentage" : false}
+          dpr={dpr}
+          camera={camera}
+          gl={{ antialias: true, powerPreference: "high-performance" }}
+          eventSource={container as React.RefObject<HTMLElement>}
+          eventPrefix="client"
+          onPointerMissed={() => heroStore.set({ bubble: false })}
+        >
+          <PerformanceMonitor flipflops={3} onDecline={handleDecline} />
+          <Scene layout={layout} textureSize={textureSize} />
+        </Canvas>
+      )}
+
+      <div className="vh-vignette" aria-hidden="true" />
+      <Navigation />
+      <HeroContent />
+      <ScrollHint />
+      <Hud />
+    </section>
+  );
+}
