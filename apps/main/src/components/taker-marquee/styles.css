@@ -1,0 +1,279 @@
+/* 接单者跑马灯：沿用首屏的玻璃材质与白色透明度分级，用接单者主题色做点缀 */
+
+.tk-section {
+  position: relative;
+  padding: clamp(72px, 9vw, 128px) 0 clamp(48px, 6vw, 88px);
+}
+
+.tk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 clamp(20px, 6.8vw, 120px) clamp(28px, 3.4vw, 44px);
+}
+
+.tk-title {
+  margin: 12px 0 0;
+  font-size: clamp(28px, 3.4vw, 52px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 筛选 ---------- */
+.tk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tk-filter {
+  padding: 8px 18px;
+  border: 1px solid var(--night-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--night-fg-3);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.tk-filter:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--night-fg);
+}
+.tk-filter.is-active {
+  border-color: var(--night-fg);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--night-fg);
+}
+
+/* ---------- 跑马灯轨道 ---------- */
+.tk-marquee {
+  overflow: hidden;
+  /* 两侧渐隐，避免卡片被硬切 */
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+.tk-marquee:hover .tk-track,
+.tk-marquee:focus-within .tk-track {
+  animation-play-state: paused;
+}
+
+.tk-half {
+  display: flex;
+}
+.tk-item {
+  flex: none;
+  padding: 12px 20px 12px 0;
+}
+
+/* ---------- 卡片 ---------- */
+.tk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 330px;
+  padding: 24px 22px 20px;
+  border-radius: 16px;
+  overflow: hidden;
+  color: var(--night-fg);
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+/* 顶部一道主题色光带：默认极淡，悬停时点亮 */
+.tk-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent, #9fd8ff), transparent);
+  opacity: 0.35;
+  transition: opacity 0.25s ease;
+}
+.tk-card:hover {
+  border-color: color-mix(in srgb, var(--accent, #9fd8ff) 55%, transparent);
+  background: rgba(20, 30, 78, 0.86);
+  box-shadow:
+    0 18px 40px rgba(2, 6, 30, 0.5),
+    0 0 36px color-mix(in srgb, var(--accent, #9fd8ff) 16%, transparent);
+  transform: translateY(-6px);
+}
+.tk-card:hover::before {
+  opacity: 1;
+}
+
+.tk-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.tk-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--accent, #9fd8ff) 60%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--accent, #9fd8ff) 22%, transparent),
+    rgba(255, 255, 255, 0.04) 70%
+  );
+  font-size: 18px;
+  font-weight: 600;
+}
+.tk-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tk-tagline {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--night-fg-3);
+}
+
+.tk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border: 1px solid var(--night-rule);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  color: var(--night-fg-2);
+}
+.tk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--night-fg-4);
+}
+.tk-dot.is-open {
+  background: var(--accent, var(--night-glow));
+  box-shadow: 0 0 8px var(--accent, var(--night-glow));
+}
+
+.tk-now {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--night-fg-3);
+}
+.tk-now b {
+  font-weight: 500;
+  color: var(--night-fg-2);
+}
+
+.tk-queue__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.tk-queue__num {
+  font-size: 20px;
+  font-weight: 600;
+}
+.tk-queue__num em {
+  margin-left: 2px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--night-fg-4);
+}
+.tk-bar {
+  margin-top: 8px;
+  height: 2px;
+  background: var(--night-rule);
+}
+.tk-bar span {
+  display: block;
+  height: 2px;
+  background: linear-gradient(90deg, var(--night-fg), var(--accent, var(--night-fg)));
+  transition: width 0.4s ease;
+}
+
+.tk-specs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--night-rule);
+}
+.tk-specs div {
+  display: flex;
+  gap: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.tk-specs dt {
+  flex: none;
+  width: 2.6em;
+  color: var(--night-fg-4);
+}
+.tk-specs dd {
+  margin: 0;
+  color: var(--night-fg-2);
+}
+
+.tk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--night-rule);
+}
+.tk-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--night-fg-2);
+  transition: color 0.2s ease;
+}
+.tk-card:hover .tk-go {
+  color: var(--night-fg);
+}
+
+.tk-note {
+  margin: clamp(20px, 2.4vw, 28px) clamp(20px, 6.8vw, 120px) 0;
+  text-transform: none;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 767px) {
+  .tk-card {
+    width: 288px;
+    padding: 20px 18px 18px;
+  }
+  .tk-item {
+    padding-right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-marquee {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}

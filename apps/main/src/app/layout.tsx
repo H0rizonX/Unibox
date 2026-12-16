@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SiteNav } from "@/components/site-nav";
+import SmoothScroll from "@/components/smooth-scroll";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,8 +14,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-CN" className="font-sans">
-      <body className="min-h-svh bg-[var(--paper)] font-sans text-[var(--ink)] antialiased">
-        {children}
+      <body className="min-h-svh bg-[var(--night)] font-sans text-[var(--night-fg)] antialiased">
+        <SiteNav />
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

@@ -30,10 +30,9 @@
 }
 
 .vh-root {
-  --vh-font:
-    "VH Poppins", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
-    Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --vh-line: rgba(160, 190, 255, 0.38);
+  /* 与 globals.css 的 --font-display / --night-line 同源 */
+  --vh-font: var(--font-display);
+  --vh-line: var(--night-line);
 
   position: relative;
   width: 100%;
@@ -42,8 +41,8 @@
   min-height: 560px;
   overflow: hidden;
   isolation: isolate;
-  background: #04061a;
-  color: #fff;
+  background: var(--night);
+  color: var(--night-fg);
   font-family: var(--vh-font);
   -webkit-font-smoothing: antialiased;
   user-select: none;
@@ -97,93 +96,7 @@
   border: 0;
 }
 
-/* ---------- 导航栏 ---------- */
-.vh-nav {
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 26px clamp(20px, 3.6vw, 56px);
-  pointer-events: none;
-}
-.vh-nav > * {
-  pointer-events: auto;
-}
-
-.vh-logo {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  color: #fff;
-  text-decoration: none;
-  transition: opacity 0.2s ease;
-}
-.vh-logo:hover {
-  opacity: 0.85;
-}
-.vh-logo svg {
-  width: 30px;
-  height: 30px;
-  display: block;
-}
-
-.vh-nav__links {
-  justify-self: center;
-  display: flex;
-  gap: clamp(18px, 2.8vw, 46px);
-}
-.vh-nav__link {
-  position: relative;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.vh-nav__link:hover,
-.vh-nav__link.is-active {
-  color: #fff;
-}
-.vh-nav__link.is-active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: #fff;
-}
-
-.vh-nav__cta {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(6px);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
-}
-.vh-nav__cta:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: #fff;
-  transform: translateY(-1px);
-}
+/* 导航栏样式已迁移到 components/site-nav/styles.css（.sn-nav--overlay） */
 
 /* ---------- 左侧主标题 ---------- */
 .vh-hero {
@@ -502,17 +415,6 @@
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 767px) {
-  .vh-nav {
-    grid-template-columns: 1fr auto;
-    padding: 16px 18px;
-  }
-  .vh-nav__links {
-    display: none;
-  }
-  .vh-nav__cta {
-    padding: 8px 16px;
-    font-size: 12.5px;
-  }
   .vh-hero {
     left: 18px;
     right: 18px;

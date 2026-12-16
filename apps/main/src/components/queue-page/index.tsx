@@ -1,17 +1,25 @@
 "use client";
 
+import gsap from "gsap";
 import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import SiteHeader from "@/components/site-header";
+import { useEffect, useMemo, useRef, useState } from "react";
+import SiteFooter from "@/components/site-footer";
 import type { QueueItem, Taker } from "@/lib/takers";
 import { takers } from "@/lib/takers";
+import "./styles.css";
 
 type Filter = "all" | "open" | "short";
 
 interface QueuePageProps {
   initialTakerId?: string;
 }
+
+const FILTERS: Array<[Filter, string]> = [
+  ["all", "全部接单者"],
+  ["open", "接单中"],
+  ["short", "队列最短"],
+];
 
 const QueuePage = ({ initialTakerId }: QueuePageProps) => {
   const initialId =
@@ -30,6 +38,7 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
   const [extraQueues, setExtraQueues] = useState<Record<string, QueueItem[]>>({});
   const [myOrderIds, setMyOrderIds] = useState<string[]>([]);
   const [submittedPosition, setSubmittedPosition] = useState<number | null>(null);
+  const root = useRef<HTMLElement>(null);
 
   const visibleTakers = useMemo(() => {
     if (filter === "open") return takers.filter((taker) => taker.status === "接单中");
@@ -42,6 +51,21 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
   const queueLimit = 5;
   const canAccept = selected.status === "接单中" && queue.length < queueLimit;
   const canSubmit = canAccept && fileName.trim().length > 0;
+
+  // 入场：标题、索引、面板依次浮现
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        "[data-q-anim]",
+        { y: 28, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.08, delay: 0.1 },
+      );
+    }, node);
+    return () => ctx.revert();
+  }, []);
 
   const handleSelect = (id: string) => {
     setSelectedId(id);
@@ -71,92 +95,66 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
     setFileName("");
   };
 
-  const selectClass =
-    "mt-2 w-full appearance-none border-b border-[var(--rule)] bg-transparent pb-2 font-sans text-sm text-[var(--ink)] outline-none transition-colors focus:border-[var(--ink)]";
-
   return (
-    <main className="min-h-svh bg-[var(--paper)] text-[var(--ink)]">
-      <SiteHeader active="queue" />
-
-      <section className="border-b border-[var(--rule)]">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex items-center justify-between border-b border-[var(--rule)] py-3 font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
-            <Link
-              className="editorial-link inline-flex items-center gap-1.5 hover:text-[var(--ink)]"
-              href="/"
-            >
-              <ArrowLeft className="size-3" strokeWidth={1.5} />
-              返回首页
-            </Link>
-            <span className="hidden sm:inline">queue / live</span>
-          </div>
-
-          <div className="grid gap-10 py-12 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:py-16">
-            <h1 className="font-serif text-[clamp(2.25rem,5.5vw,4.5rem)] font-normal leading-[1.08] tracking-[-0.015em]">
-              选一个正在接单的人，
-              <br />
-              然后<span className="italic">排队</span>。
-            </h1>
-            <div>
-              <p className="max-w-md text-sm leading-[1.9] text-[var(--ink-2)]">
-                左侧选人，右侧看他此刻的队列和预计完成时间。选定后上传模型，你会排到队尾。
-              </p>
-              <p className="mt-3 font-mono text-[9px] text-[var(--ink-3)]">页面数据为演示数据</p>
-            </div>
-          </div>
+    <main className="night-page q-main" ref={root}>
+      <div className="q-wrap">
+        <div className="q-top night-meta" data-q-anim>
+          <Link href="/">
+            <ArrowLeft className="size-3" strokeWidth={1.5} />
+            返回首页
+          </Link>
+          <span className="hidden sm:inline">queue / live</span>
         </div>
-      </section>
 
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] pb-4">
-          <div className="flex flex-wrap gap-6">
-            {[
-              ["all", "全部接单者"],
-              ["open", "接单中"],
-              ["short", "队列最短"],
-            ].map(([value, label]) => (
+        <section className="q-hero">
+          <h1 className="q-title" data-q-anim>
+            选一个正在接单的人，
+            <br />
+            然后<span className="night-gradient-text">排队</span>。
+          </h1>
+          <div data-q-anim>
+            <p className="q-desc">
+              左侧选人，右侧看他此刻的队列和预计完成时间。选定后上传模型，你会排到队尾。
+            </p>
+            <p className="night-meta" style={{ marginTop: 12 }}>
+              页面数据为演示数据
+            </p>
+          </div>
+        </section>
+
+        <div className="q-toolbar" data-q-anim>
+          <div className="q-filters">
+            {FILTERS.map(([value, label]) => (
               <button
-                className={`editorial-link pb-1 font-mono text-[10px] uppercase tracking-[0.14em] ${
-                  filter === value
-                    ? "border-b border-[var(--ink)] text-[var(--ink)]"
-                    : "text-[var(--ink-3)] hover:text-[var(--ink)]"
-                }`}
+                className={`q-filter${filter === value ? " is-active" : ""}`}
                 key={value}
-                onClick={() => setFilter(value as Filter)}
+                onClick={() => setFilter(value)}
                 type="button"
               >
                 {label}
               </button>
             ))}
           </div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
-            共 {visibleTakers.length} 位接单者
-          </p>
+          <p className="night-meta">共 {visibleTakers.length} 位接单者</p>
         </div>
 
-        <div className="mt-8 grid gap-12 lg:grid-cols-[260px_1fr] lg:gap-16">
-          {/* Index of takers — numbered lines, no cards */}
-          <aside className="border-t border-[var(--rule-strong)]">
+        <div className="q-grid">
+          {/* 接单者索引 */}
+          <aside className="q-aside" data-q-anim>
             {visibleTakers.map((taker, index) => {
               const isActive = taker.id === selected.id;
               return (
                 <button
-                  className={`w-full border-b border-[var(--rule)] py-4 pr-2 text-left transition-[padding] ${
-                    isActive ? "border-l-2 border-l-[var(--ink)] pl-4" : "hover:pl-4"
-                  }`}
+                  className={`q-taker${isActive ? " is-active" : ""}`}
                   key={taker.id}
                   onClick={() => handleSelect(taker.id)}
                   type="button"
                 >
-                  <span className="flex items-baseline gap-3">
-                    <span className="font-mono text-[9px] text-[var(--ink-3)]">
-                      #{String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className={`font-serif text-lg ${isActive ? "italic" : ""}`}>
-                      {taker.name}
-                    </span>
+                  <span className="q-taker__name">
+                    <span className="night-meta">#{String(index + 1).padStart(2, "0")}</span>
+                    {taker.name}
                   </span>
-                  <span className="mt-1 block pl-8 font-mono text-[9px] text-[var(--ink-3)]">
+                  <span className="q-taker__meta night-meta">
                     {taker.distanceKm}km · 评分 {taker.rating} · 队列 {taker.queue.length}/
                     {queueLimit}
                   </span>
@@ -165,31 +163,27 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
             })}
           </aside>
 
-          <div className="space-y-12">
-            {/* Selected taker */}
-            <section className="border-b border-[var(--rule-strong)] pb-8">
-              <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            {/* 选中的接单者 */}
+            <section className="q-panel" data-q-anim>
+              <div className="q-panel__head">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
-                    selected / {selected.id}
-                  </p>
-                  <h2 className="mt-3 font-serif text-4xl sm:text-5xl">{selected.name}</h2>
-                  <p className="mt-2 font-serif text-lg italic text-[var(--ink-2)]">
-                    {selected.tagline}
-                  </p>
+                  <p className="night-meta">selected / {selected.id}</p>
+                  <h2 className="q-name">{selected.name}</h2>
+                  <p className="q-tagline">{selected.tagline}</p>
                 </div>
-                <div className="text-right">
-                  <p className="font-serif text-3xl">
+                <div>
+                  <p className="q-count">
                     {queue.length}
-                    <span className="text-lg text-[var(--ink-3)]">/{queueLimit}</span>
+                    <em>/{queueLimit}</em>
                   </p>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+                  <p className="night-meta" style={{ marginTop: 8 }}>
                     队列 · 约 {selected.avgWaitHours}h 等待
                   </p>
                 </div>
               </div>
 
-              <dl className="mt-8 grid gap-x-8 gap-y-4 border-t border-[var(--rule)] pt-5 sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="q-dl">
                 {[
                   ["位置", selected.city],
                   ["完成", `${selected.completed} 单`],
@@ -197,64 +191,48 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
                   ["状态", selected.status],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
-                      {label}
-                    </dt>
-                    <dd className="mt-1 text-sm text-[var(--ink-2)]">{value}</dd>
+                    <dt className="night-meta">{label}</dt>
+                    <dd>{value}</dd>
                   </div>
                 ))}
               </dl>
 
-              <p className="mt-5 text-sm leading-7 text-[var(--ink-2)]">
+              <p className="q-printers">
                 {selected.printers.join(" / ")} · {selected.materials.join(" / ")}
               </p>
             </section>
 
             {submittedPosition !== null && (
-              <div className="flex items-center gap-3 border-y border-[var(--ink)] py-4 text-sm">
+              <div className="q-notice night-glass">
                 <Check className="size-4 shrink-0" strokeWidth={1.5} />
                 已加入队列，你目前排在第 {submittedPosition} 位。
               </div>
             )}
 
-            {/* Public queue */}
-            <section>
-              <div className="flex items-baseline justify-between border-b border-[var(--rule-strong)] pb-3">
-                <h3 className="font-serif text-2xl">公开队列</h3>
-                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
-                  实时位次
-                </span>
+            {/* 公开队列 */}
+            <section className="q-section" data-q-anim>
+              <div className="q-section__head">
+                <h3 className="q-section__title">公开队列</h3>
+                <span className="night-meta">实时位次</span>
               </div>
-              <div className="border-t border-[var(--rule)]">
+              <div>
                 {queue.map((item, index) => {
                   const mine = myOrderIds.includes(item.id);
                   return (
-                    <div
-                      className={`grid grid-cols-[40px_1fr_auto] items-baseline gap-4 border-b border-[var(--rule)] py-4 ${
-                        mine ? "border-l-2 border-l-[var(--ink)] pl-4" : ""
-                      }`}
-                      key={item.id}
-                    >
-                      <span className="font-mono text-[10px] text-[var(--ink-3)]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                    <div className={`q-row${mine ? " is-mine" : ""}`} key={item.id}>
+                      <span className="night-meta">{String(index + 1).padStart(2, "0")}</span>
                       <div>
-                        <p className="font-serif text-lg">
+                        <p className="q-row__name">
                           {item.modelName}
-                          {mine && (
-                            <span className="ml-3 font-mono text-[9px] text-[var(--ink)]">
-                              我的
-                            </span>
-                          )}
+                          {mine && <span className="night-meta">我的</span>}
                         </p>
-                        <p className="mt-1 font-mono text-[9px] text-[var(--ink-3)]">
+                        <p className="night-meta" style={{ marginTop: 6 }}>
                           {item.material} · {item.eta}
                         </p>
                       </div>
                       <span
-                        className={`font-mono text-[9px] uppercase tracking-[0.14em] ${
-                          item.status === "打印中" ? "text-[var(--ink)]" : "text-[var(--ink-3)]"
-                        }`}
+                        className="night-meta"
+                        style={{ color: item.status === "打印中" ? "var(--night-fg)" : undefined }}
                       >
                         {item.status}
                       </span>
@@ -264,35 +242,26 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
               </div>
             </section>
 
-            {/* Upload form — underline controls, no cards */}
-            <section className="border-t border-[var(--rule-strong)] pt-8">
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
-                upload / join the queue
-              </p>
-              <h3 className="mt-3 font-serif text-2xl">上传模型并加入队列</h3>
+            {/* 上传表单 */}
+            <section className="q-form" data-q-anim>
+              <p className="night-meta">upload / join the queue</p>
+              <h3 className="q-section__title" style={{ marginTop: 12 }}>
+                上传模型并加入队列
+              </h3>
 
               {!canAccept && (
-                <p className="mt-4 text-sm text-[var(--ink-3)]">
-                  这位接单者当前暂停接单或队列已满，换一位再试试。
-                </p>
+                <p className="q-empty">这位接单者当前暂停接单或队列已满，换一位再试试。</p>
               )}
 
-              <form className="mt-8" onSubmit={handleSubmit}>
-                <label
-                  className="flex cursor-pointer items-center justify-between gap-4 border-b border-dashed border-[var(--rule-strong)] pb-4 transition-colors hover:border-[var(--ink)]"
-                  htmlFor="model-file"
-                >
+              <form onSubmit={handleSubmit}>
+                <label className="q-file" htmlFor="model-file">
                   <span className="min-w-0">
-                    <span className="block truncate font-serif text-lg">
-                      {fileName || "点击选择模型文件"}
-                    </span>
-                    <span className="mt-1 block font-mono text-[9px] text-[var(--ink-3)]">
+                    <span className="q-file__name">{fileName || "点击选择模型文件"}</span>
+                    <span className="q-file__hint night-meta">
                       支持 STL / OBJ / 3MF · 单文件最大 100MB
                     </span>
                   </span>
-                  <span className="shrink-0 border-b border-[var(--ink)] pb-0.5 font-mono text-[9px] uppercase tracking-[0.14em]">
-                    选择文件
-                  </span>
+                  <span className="q-file__action night-meta">选择文件</span>
                 </label>
                 <input
                   accept=".stl,.obj,.3mf"
@@ -302,11 +271,11 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
                   type="file"
                 />
 
-                <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+                <div className="q-fields">
+                  <label className="q-field night-meta">
                     材料
                     <select
-                      className={selectClass}
+                      className="q-control"
                       onChange={(event) => setMaterial(event.target.value)}
                       value={material}
                     >
@@ -315,10 +284,10 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
                       ))}
                     </select>
                   </label>
-                  <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+                  <label className="q-field night-meta">
                     层高
                     <select
-                      className={selectClass}
+                      className="q-control"
                       onChange={(event) => setLayer(event.target.value)}
                       value={layer}
                     >
@@ -327,10 +296,10 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
                       ))}
                     </select>
                   </label>
-                  <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+                  <label className="q-field night-meta">
                     填充
                     <select
-                      className={selectClass}
+                      className="q-control"
                       onChange={(event) => setInfill(event.target.value)}
                       value={infill}
                     >
@@ -339,10 +308,10 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
                       ))}
                     </select>
                   </label>
-                  <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+                  <label className="q-field night-meta">
                     颜色
                     <select
-                      className={selectClass}
+                      className="q-control"
                       onChange={(event) => setColor(event.target.value)}
                       value={color}
                     >
@@ -351,10 +320,10 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
                       ))}
                     </select>
                   </label>
-                  <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+                  <label className="q-field night-meta">
                     数量
                     <input
-                      className={selectClass}
+                      className="q-control"
                       min="1"
                       onChange={(event) => setQuantity(event.target.value)}
                       type="number"
@@ -363,19 +332,14 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
                   </label>
                 </div>
 
-                <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-[var(--rule)] pt-6">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+                <div className="q-summary">
+                  <p className="night-meta">
                     {material} · {layer} · 填充 {infill} · {color} · {quantity} 件
                   </p>
-                  <p className="font-serif text-2xl">¥ 44.00</p>
+                  <p className="q-price">¥ 44.00</p>
                 </div>
 
-                <button
-                  className={`mt-6 inline-flex items-center gap-2 bg-[var(--ink)] px-6 py-3 text-sm text-[var(--paper)] transition-opacity hover:opacity-85 ${
-                    canSubmit ? "" : "opacity-40"
-                  }`}
-                  type="submit"
-                >
+                <button className="q-submit" disabled={!canSubmit} type="submit">
                   加入队列 · 成为第 {queue.length + 1} 位
                   <ArrowUpRight className="size-4" strokeWidth={1.5} />
                 </button>
@@ -385,11 +349,7 @@ const QueuePage = ({ initialTakerId }: QueuePageProps) => {
         </div>
       </div>
 
-      <footer className="border-t border-[var(--rule)]">
-        <div className="mx-auto max-w-7xl px-5 py-8 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--ink-3)] sm:px-8">
-          © 2026 unibox · personal 3d print match
-        </div>
-      </footer>
+      <SiteFooter backHref="/" backLabel="返回首页 ↑" />
     </main>
   );
 };

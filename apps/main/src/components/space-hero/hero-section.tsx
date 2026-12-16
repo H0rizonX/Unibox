@@ -3,6 +3,7 @@
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getForcedQuality, useInitQuality, useViewport } from "./hooks/use-quality";
 import { getLayout } from "./layout";
@@ -11,8 +12,9 @@ import { heroAnim, heroStore, useHeroStore } from "./store";
 import "./styles.css";
 import { HeroContent } from "./ui/hero-content";
 import { Hud } from "./ui/hud";
-import { Navigation } from "./ui/navigation";
 import { ScrollHint } from "./ui/scroll-hint";
+
+gsap.registerPlugin(ScrollTrigger);
 
 function supportsWebGL(): boolean {
   try {
@@ -103,12 +105,6 @@ export function HeroSection() {
       gsap
         .timeline({ defaults: { ease: "power3.out" } })
         .fromTo(
-          "[data-vh-anim='nav']",
-          { opacity: 0, y: -14 },
-          { opacity: 1, y: 0, duration: 0.9 },
-          0.15,
-        )
-        .fromTo(
           "[data-vh-anim='line1']",
           { yPercent: 110 },
           { yPercent: 0, opacity: 1, duration: 1.0 },
@@ -152,6 +148,21 @@ export function HeroSection() {
     };
   }, [ready]);
 
+  // 滚动视差：标题区更快上移并淡出，3D 画布缓慢下沉，形成纵深
+  // 只作用于未被入场时间线接管的元素，避免两个补间争夺同一属性
+  useEffect(() => {
+    const root = container.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      const range = { trigger: root, start: "top top", end: "bottom top", scrub: true };
+      gsap.to(".vh-hero", { yPercent: -38, opacity: 0, ease: "none", scrollTrigger: range });
+      gsap.to(".vh-canvas", { yPercent: 16, ease: "none", scrollTrigger: range });
+      gsap.to(".vh-vignette", { opacity: 0.35, ease: "none", scrollTrigger: range });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
   // 帧率持续偏低时自动降低渲染质量（手动指定档位时不干预）
   const handleDecline = () => {
     if (getForcedQuality()) return;
@@ -180,7 +191,6 @@ export function HeroSection() {
       )}
 
       <div className="vh-vignette" aria-hidden="true" />
-      <Navigation />
       <HeroContent />
       <ScrollHint />
       <Hud />
