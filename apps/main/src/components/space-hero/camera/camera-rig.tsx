@@ -21,6 +21,14 @@ export function zoomToPlanet(): void {
     .to(heroAnim, { zoom: 0, duration: 2.4, ease: "power2.inOut" }, "+=1.5");
 }
 
+/** 首屏重新挂载时复位：离开页面时镜头可能停在推近状态，模块级时间线也要一并收掉 */
+export function resetZoom(): void {
+  zoomTimeline?.kill();
+  zoomTimeline = null;
+  heroAnim.zoom = 0;
+  heroStore.set({ zooming: false });
+}
+
 interface CameraRigProps {
   layout: HeroLayout;
 }

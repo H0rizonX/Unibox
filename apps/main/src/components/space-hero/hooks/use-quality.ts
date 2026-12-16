@@ -30,15 +30,44 @@ export function useViewport(): Viewport {
   const [viewport, setViewport] = useState<Viewport>({ width: 1440, height: 810, mounted: false });
 
   useEffect(() => {
-    const update = () => {
-      setViewport({ width: window.innerWidth, height: window.innerHeight, mounted: true });
+    let frame = 0;
+    const read = () => {
+      setViewport((previous) => {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        // 尺寸没变就复用旧对象，避免无谓的重渲染连带触发画布重设尺寸
+        if (previous.mounted && previous.width === width && previous.height === height) {
+          return previous;
+        }
+        return { width, height, mounted: true };
+      });
     };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    // resize 一帧内可能触发多次（拖拽窗口、移动端地址栏收放），合并到下一帧再读
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", schedule);
+    };
   }, []);
 
   return viewport;
+}
+
+/**
+ * 星球贴图分辨率只在首次拿到真实视口时确定一次，之后窗口缩放不再换档。
+ * 换档会按新尺寸生成另一份贴图 Promise，让星球在 Suspense 里整个消失再重新淡入。
+ */
+export function useLockedTextureSize(width: number, mounted: boolean): number {
+  const [size, setSize] = useState<number | null>(null);
+  if (mounted && size === null) {
+    setSize(width < 900 ? 512 : width >= 1200 ? 2048 : 1024);
+  }
+  return size ?? 1024;
 }
 
 /** 初始化画质档位与 DPR 上限；?vh-quality=high|medium|low 可强制指定档位 */

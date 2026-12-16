@@ -4,8 +4,14 @@ import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { getForcedQuality, useInitQuality, useViewport } from "./hooks/use-quality";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { resetZoom } from "./camera/camera-rig";
+import {
+  getForcedQuality,
+  useInitQuality,
+  useLockedTextureSize,
+  useViewport,
+} from "./hooks/use-quality";
 import { getLayout } from "./layout";
 import { Scene } from "./scene";
 import { heroAnim, heroStore, useHeroStore } from "./store";
@@ -15,6 +21,9 @@ import { Hud } from "./ui/hud";
 import { ScrollHint } from "./ui/scroll-hint";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/** 渲染器参数保持同一个引用，避免每次渲染都让 R3F 重新套用一遍 gl 配置 */
+const GL_CONFIG = { antialias: true, powerPreference: "high-performance" } as const;
 
 function supportsWebGL(): boolean {
   try {
@@ -44,11 +53,22 @@ export function HeroSection() {
     [layout],
   );
   // 贴图分辨率只跟屏幕尺寸走，避免画质档位变化时重新生成贴图
-  const textureSize = width < 900 ? 512 : width >= 1200 ? 2048 : 1024;
+  const textureSize = useLockedTextureSize(width, mounted);
 
   useEffect(() => {
     setWebgl(supportsWebGL());
   }, []);
+
+  // store 是模块级单例，会跨路由保留状态。重新进入首页时必须先复位，
+  // 否则 canvas 会在 WebGL 画出第一帧之前就以 opacity:1 把空白画布暴露出来。
+  useLayoutEffect(() => {
+    resetZoom();
+    heroAnim.pointer.x = 0;
+    heroAnim.pointer.y = 0;
+    heroStore.set({ ready: false, hovered: null, bubble: false });
+  }, []);
+
+  const handlePointerMissed = useCallback(() => heroStore.set({ bubble: false }), []);
 
   // 鼠标位置 → 摄像机视差（归一化到 [-1, 1]）
   useEffect(() => {
@@ -177,13 +197,15 @@ export function HeroSection() {
         <Canvas
           className="vh-canvas"
           style={{ position: "absolute", inset: 0 }}
-          shadows={layout.shadows ? "percentage" : false}
+          // 阴影类型固定不变：切换 shadowMap 类型会让全部受光材质重新编译。
+          // 是否投影交给 Lighting 里的 castShadow 控制。
+          shadows="percentage"
           dpr={dpr}
           camera={camera}
-          gl={{ antialias: true, powerPreference: "high-performance" }}
+          gl={GL_CONFIG}
           eventSource={container as React.RefObject<HTMLElement>}
           eventPrefix="client"
-          onPointerMissed={() => heroStore.set({ bubble: false })}
+          onPointerMissed={handlePointerMissed}
         >
           <PerformanceMonitor flipflops={3} onDecline={handleDecline} />
           <Scene layout={layout} textureSize={textureSize} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Astronaut } from "./astronaut/astronaut";
 import { CameraRig } from "./camera/camera-rig";
@@ -29,6 +29,30 @@ function SceneReady() {
     frames.current += 1;
     if (frames.current === 3) heroStore.set({ ready: true });
   });
+  return null;
+}
+
+/**
+ * 画布尺寸或像素比一变，R3F 就会重设 canvas 的宽高，绘图缓冲随之被清空。
+ * 如果等到下一帧 rAF 才补绘，浏览器会先把清空的画布合成出来——这就是首屏偶尔闪黑的那一帧。
+ * 这里在同一次提交里立刻补绘一帧，让空帧留在合成之前。
+ */
+function RedrawOnResize() {
+  const advance = useThree((state) => state.advance);
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+  const dpr = useThree((state) => state.viewport.dpr);
+  const applied = useRef({ width: -1, height: -1, dpr: -1 });
+
+  useLayoutEffect(() => {
+    const previous = applied.current;
+    applied.current = { width, height, dpr };
+    // 首帧交给 R3F 自己的帧循环，这里只补"已经画过、随后被清空"的情况
+    if (previous.width < 0) return;
+    if (previous.width === width && previous.height === height && previous.dpr === dpr) return;
+    advance(performance.now(), false);
+  }, [advance, dpr, height, width]);
+
   return null;
 }
 
@@ -67,6 +91,7 @@ export function Scene({ layout, textureSize }: SceneProps) {
   return (
     <>
       <color attach="background" args={["#04061a"]} />
+      <RedrawOnResize />
       <CameraRig layout={layout} />
       <Lighting shadows={layout.shadows} shadowMapSize={quality === "high" ? 4096 : 2048} />
 
