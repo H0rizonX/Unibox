@@ -1,13 +1,25 @@
-import HomePage from "@/components/home-page";
-import { HeroSection } from "@/components/space-hero";
+import AboutSection from "@/components/about";
+import ContactSection from "@/components/contact";
+import HeroSection from "@/components/hero/hero-section";
+import OrdersSection from "@/components/orders";
+import PlaygroundSection from "@/components/playground";
+import ServicesSection from "@/components/services";
+import SiteFooter from "@/components/site-footer";
+import WorksSection from "@/components/works";
 
 export default function Home() {
   return (
     <>
-      {/* 首屏：Three.js 驱动的 Dreamy Voxel Universe */}
-      <HeroSection />
-      {/* 首屏以下：接单列表与页脚 */}
-      <HomePage />
+      <main>
+        <HeroSection />
+        <ServicesSection />
+        <OrdersSection />
+        <WorksSection />
+        <PlaygroundSection />
+        <AboutSection />
+        <ContactSection />
+      </main>
+      <SiteFooter />
     </>
   );
 }

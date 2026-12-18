@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { SiteNav } from "@/components/site-nav";
-import SmoothScroll from "@/components/smooth-scroll";
+import SiteNav from "@/components/site-nav";
+import SmoothScroll from "@/components/motion/smooth-scroll";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Unibox",
-    template: "%s · Unibox",
+    default: "Horizon — LEGO CREATOR",
+    template: "%s · LEGO CREATOR",
   },
-  description: "Unibox · 个人 3D 打印接单撮合平台，自选接单者、公开队列、上传模型打印",
+  description:
+    "Horizon 的个人接单网站：Web Development、UI/UX Design、3D Modeling、Creative Coding 与技术咨询。一个由积木搭建的创意世界。",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" className="font-sans">
-      <body className="min-h-svh bg-[var(--night)] font-sans text-[var(--night-fg)] antialiased">
+    <html lang="en">
+      <body className="min-h-svh bg-[var(--paper)] text-[var(--ink)] antialiased">
         <SiteNav />
         <SmoothScroll>{children}</SmoothScroll>
       </body>

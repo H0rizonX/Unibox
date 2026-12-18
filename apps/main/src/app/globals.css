@@ -1,285 +1,226 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* ---------- 字体：自托管 Poppins ---------- */
+@font-face {
+  font-family: "LEGO Poppins";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "LEGO Poppins";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "LEGO Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "LEGO Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-700-normal.woff2") format("woff2");
+}
 
-@theme inline {
-  --font-heading: var(--font-serif);
+/* ---------- 设计 token ---------- */
+@theme {
+  --color-paper: #f8f8f6;
+  --color-ink: #111111;
+  --color-ink-2: #777777;
+  --color-lego-red: #e3000b;
+  --color-lego-yellow: #ffd500;
+  --color-lego-blue: #0055bf;
+  --color-lego-green: #00852b;
+
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
-    Arial, sans-serif;
-  --font-serif:
-    Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+    "LEGO Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --font-display: "LEGO Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  /* 展示字体：与首屏 .vh-root 的 --vh-font 同源，供首屏以下复用 */
-  --font-display:
-    "VH Poppins", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
-    Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --paper: #f8f8f6;
+  --white: #ffffff;
+  --ink: #111111;
+  --ink-2: #777777;
+  --line: rgba(17, 17, 17, 0.1);
+  --shadow-card: 0 1px 1px rgba(17, 17, 17, 0.03), 0 24px 60px -28px rgba(17, 17, 17, 0.16);
+  --shadow-float: 0 1px 1px rgba(17, 17, 17, 0.04), 0 40px 80px -40px rgba(17, 17, 17, 0.22);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
-    @apply font-sans;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
   }
 }
 
-:root {
-  /* editorial monochrome — print on paper */
-  --paper: #f5f3ee;
-  --surface: #ece9e1;
-  --ink: #141414;
-  --ink-2: rgba(20, 20, 20, 0.7);
-  --ink-3: rgba(20, 20, 20, 0.45);
-  --rule: rgba(20, 20, 20, 0.18);
-  --rule-strong: rgba(20, 20, 20, 0.45);
-
-  /* backward-compatible aliases used by shared components */
-  --bg: var(--paper);
-  --line: var(--rule);
-  --line-strong: var(--rule-strong);
-  --text-1: var(--ink);
-  --text-2: var(--ink-2);
-  --text-3: var(--ink-3);
-  --accent: var(--ink);
-  --accent-ink: var(--paper);
-  --r-card: 0px;
-  --r-control: 0px;
-  --r-pill: 999px;
-
-  /* night setting — 首屏深空体系的语义 token（取值与 space-hero/styles.css 一致） */
-  --night: #04061a;
-  --night-2: #070b2c;
-  --night-3: #0b1440;
-  --night-fg: #ffffff;
-  --night-fg-2: rgba(255, 255, 255, 0.84);
-  --night-fg-3: rgba(255, 255, 255, 0.74);
-  --night-fg-4: rgba(255, 255, 255, 0.34);
-  --night-line: rgba(160, 190, 255, 0.38);
-  --night-rule: rgba(160, 190, 255, 0.18);
-  --night-glass: rgba(12, 18, 52, 0.72);
-  --night-glow: #9fd8ff;
-
-  /* 品牌色：取自 3D 场景布光，仅用于焦点态与强调，不做大面积铺色 */
-  --brand-blue: #1b3fa8;
-  --brand-indigo: #3f6dff;
-  --brand-sky: #6f8cff;
-  --brand-ice: #d6e4ff;
-  --brand-mist: #9db8ff;
+/* ---------- 版式与组件 ---------- */
+.lc-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 80px);
 }
 
-::selection {
-  background: var(--night-fg);
-  color: var(--night);
+.lc-section {
+  padding-block: clamp(88px, 11vw, 176px);
 }
 
-.editorial-link {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0 1px;
-  transition: background-size 180ms ease;
-}
-.editorial-link:hover,
-.editorial-link:focus-visible {
-  background-size: 100% 1px;
-}
-
-html:has(#theme-toggle:focus-visible) .theme-switch {
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* ---------- night setting：首屏以下共用的深空工具类 ---------- */
-
-/* 与首屏 .vh-title__inner--accent 相同的标题渐变 */
-.night-gradient-text {
-  background: linear-gradient(90deg, #ffffff 0%, var(--brand-ice) 52%, var(--brand-mist) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* 与首屏气泡 / 提示相同的玻璃材质 */
-.night-glass {
-  border: 1px solid var(--night-line);
-  background: var(--night-glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-/* 等宽元信息：全站最稳定的识别符号（大写 + 宽字距） */
-.night-meta {
+.lc-eyebrow {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--night-fg-3);
+  color: var(--ink-2);
 }
 
-/* 深空页面底色：与首屏同底，仅在顶部保留一处蓝色光晕，保持简洁 */
-.night-page {
-  position: relative;
-  min-height: 100svh;
-  background:
-    radial-gradient(80% 46% at 50% 0%, rgba(27, 63, 168, 0.26) 0%, transparent 72%), var(--night);
-  color: var(--night-fg);
+.lc-display {
   font-family: var(--font-display);
-  -webkit-font-smoothing: antialiased;
+  font-size: clamp(44px, 6.2vw, 104px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
 }
 
-/* 固定导航会遮住锚点目标，给带 id 的区块留出偏移 */
-#takers,
-#how {
-  scroll-margin-top: 88px;
+.lc-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 72px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 
-/* 深色背景下表单控件的可读性 */
-.night-page select option {
-  background: var(--night-3);
-  color: var(--night-fg);
+.lc-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.7vw, 28px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
 }
 
-/* Hero marquee — two identical halves make the loop seamless */
-@keyframes marquee-forward {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+.lc-lead {
+  font-size: clamp(16px, 1.3vw, 21px);
+  line-height: 1.6;
+  color: var(--ink-2);
 }
-@keyframes marquee-backward {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
+
+.lc-card {
+  background: var(--white);
+  border-radius: 28px;
+  box-shadow: var(--shadow-card);
 }
-.marquee-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
+
+.lc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border-radius: 999px;
+  padding: 16px 30px;
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--ink);
+  color: var(--white);
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+  cursor: pointer;
 }
-.marquee-track--forward {
-  animation: marquee-forward var(--marquee-duration, 40s) linear infinite;
+
+.lc-btn:hover {
+  background: #000000;
 }
-.marquee-track--backward {
-  animation: marquee-backward var(--marquee-duration, 40s) linear infinite;
+
+.lc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lc-btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.16);
+}
+
+.lc-btn--ghost:hover {
+  background: rgba(17, 17, 17, 0.04);
+}
+
+.lc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.08);
+}
+
+.lc-demo {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.lc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-lego-green);
+  box-shadow: 0 0 0 4px rgba(0, 133, 43, 0.14);
+}
+
+.lc-hairline {
+  height: 1px;
+  background: var(--line);
+}
+
+/* 细滚动条，避免打断留白 */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(17, 17, 17, 0.16);
+  border-radius: 999px;
+  border: 3px solid var(--paper);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -289,10 +230,6 @@ html:has(#theme-toggle:focus-visible) .theme-switch {
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
     transition-duration: 0.01ms;
-  }
-  .marquee-track,
-  .marquee-track--forward,
-  .marquee-track--backward {
-    animation: none;
+    scroll-behavior: auto;
   }
 }

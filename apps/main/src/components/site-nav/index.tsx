@@ -1,83 +1,66 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import "./styles.css";
+import { Magnetic } from "@/components/motion/magnetic";
 
-export type NavKey = "home" | "explore" | "about" | "contact";
-
-const NAV_ITEMS: Array<{ label: string; href: string; key: NavKey }> = [
-  { label: "Home", href: "/", key: "home" },
-  { label: "Explore", href: "/#takers", key: "explore" },
-  { label: "About", href: "/#how", key: "about" },
-  { label: "Contact", href: "/queue", key: "contact" },
+const NAV_ITEMS = [
+  { label: "Services", href: "#services" },
+  { label: "Queue", href: "#orders" },
+  { label: "Work", href: "#work" },
+  { label: "Playground", href: "#playground" },
+  { label: "About", href: "#about" },
 ];
 
-interface SiteNavProps {
-  active?: NavKey;
-}
-
-const CubeMark = () => (
-  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <path
-      d="M16 3 27 9.5v13L16 29 5 22.5v-13L16 3Z"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M5 9.5 16 16l11-6.5M16 16v13"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    />
-    <path d="M16 6.6 21.4 9.7 16 12.8 10.6 9.7 16 6.6Z" fill="currentColor" />
+const BrickMark = () => (
+  <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+    <rect fill="currentColor" height="11" rx="1.5" width="20" x="2" y="9" />
+    <rect fill="currentColor" height="4" rx="1.2" width="5" x="4.5" y="5" />
+    <rect fill="currentColor" height="4" rx="1.2" width="5" x="14.5" y="5" />
   </svg>
 );
 
-/**
- * 全站唯一的导航：首屏导航的样式，固定在视口顶部。
- * 位于首屏之上时保持透明，滚动后变为深空玻璃吸顶。
- */
-export function SiteNav({ active }: SiteNavProps) {
-  const pathname = usePathname();
+export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
-  const current = active ?? (pathname === "/queue" ? "contact" : "home");
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 48);
+    const update = () => setScrolled(window.scrollY > 32);
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
 
   return (
-    <header className={`sn-nav sn-nav--fixed${scrolled ? " is-scrolled" : ""}`}>
-      <Link className="sn-logo" href="/">
-        <CubeMark />
-        <span className="sn-logo__word">UNIBOX</span>
-        <span className="sn-logo__tag">3d print match</span>
-      </Link>
-
-      <nav className="sn-links" aria-label="Primary">
-        {NAV_ITEMS.map((item) => (
-          <Link
-            className={`sn-link${item.key === current ? " is-active" : ""}`}
-            href={item.href}
-            key={item.key}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-
-      <div className="sn-actions">
-        <Link className="sn-cta" href="/queue">
-          Get Started
-          <span aria-hidden="true">→</span>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
+        scrolled
+          ? "border-b border-black/5 bg-white/80 backdrop-blur-md"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
+      <div className="lc-container flex h-20 items-center justify-between">
+        <Link className="flex items-center gap-2.5" href="#top">
+          <BrickMark />
+          <span className="text-sm font-semibold tracking-[0.14em]">LEGO CREATOR</span>
         </Link>
+
+        <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+              href={item.href}
+              key={item.href}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <Magnetic>
+          <Link className="lc-btn !px-5 !py-2.5 !text-sm" href="#contact">
+            Start a Project
+          </Link>
+        </Magnetic>
       </div>
     </header>
   );
