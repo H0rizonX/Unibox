@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 import { Magnetic } from "@/components/motion/magnetic";
 
 const NAV_ITEMS = [
-  { label: "Services", href: "#services" },
-  { label: "Queue", href: "#orders" },
-  { label: "Work", href: "#work" },
-  { label: "Playground", href: "#playground" },
-  { label: "About", href: "#about" },
+  { label: "接单范围", href: "#services" },
+  { label: "当前队列", href: "#orders" },
+  { label: "作品", href: "#work" },
+  { label: "互动区", href: "#playground" },
+  { label: "关于我", href: "#about" },
 ];
 
 const BrickMark = () => (
@@ -41,10 +41,10 @@ export default function SiteNav() {
       <div className="lc-container flex h-20 items-center justify-between">
         <Link className="flex items-center gap-2.5" href="#top">
           <BrickMark />
-          <span className="text-sm font-semibold tracking-[0.14em]">LEGO CREATOR</span>
+          <span className="text-sm font-semibold tracking-[0.14em]">HORIZON · 3D 打印</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
+        <nav aria-label="主导航" className="hidden items-center gap-9 md:flex">
           {NAV_ITEMS.map((item) => (
             <Link
               className="text-sm text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
@@ -58,7 +58,7 @@ export default function SiteNav() {
 
         <Magnetic>
           <Link className="lc-btn !px-5 !py-2.5 !text-sm" href="#contact">
-            Start a Project
+            找我接单
           </Link>
         </Magnetic>
       </div>

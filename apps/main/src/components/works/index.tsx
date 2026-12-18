@@ -38,7 +38,7 @@ function DetailPanel({ work, onClose }: { work: Work; onClose: () => void }) {
             {work.index} · {work.client} · {work.year}
           </p>
           <button
-            aria-label="Close project"
+            aria-label="关闭作品详情"
             className="lc-tag cursor-pointer"
             onClick={onClose}
             type="button"
@@ -69,7 +69,7 @@ function DetailPanel({ work, onClose }: { work: Work; onClose: () => void }) {
 
         {/* biome-ignore lint/a11y/useValidAnchor: 页内导航到联系表单，同时关闭详情面板 */}
         <a className="lc-btn mt-7 w-full" href="#contact" onClick={onClose}>
-          Start a project like this
+          我也想做一个这样的
           <ArrowUpRight className="size-4" strokeWidth={1.6} />
         </a>
       </div>
@@ -125,10 +125,10 @@ export default function WorksSection() {
     <section id="work">
       <div className="lc-container pt-[clamp(88px,11vw,176px)] pb-10">
         <Reveal>
-          <p className="lc-eyebrow">Selected Works</p>
-          <h2 className="lc-h2 mt-5 max-w-[16ch]">Explore My Creations.</h2>
+          <p className="lc-eyebrow">过往作品</p>
+          <h2 className="lc-h2 mt-5 max-w-[16ch]">看看之前打的。</h2>
           <p className="lc-lead mt-6 max-w-[46ch]">
-            每个作品都是一个独立的积木世界。向下滚动，镜头会在世界之间移动；点击作品可以走近看。
+            每一件都是真实打出来的活儿。向下滚动，镜头会在作品之间移动；点击作品可以走近看细节。
           </p>
         </Reveal>
       </div>
@@ -168,9 +168,9 @@ export default function WorksSection() {
 
               <div className="flex items-center gap-3">
                 {hovered ? (
-                  <span className="lc-tag">Click to open · {hovered.title}</span>
+                  <span className="lc-tag">点击查看 · {hovered.title}</span>
                 ) : (
-                  <span className="lc-eyebrow">Scroll to travel · Click a world to explore</span>
+                  <span className="lc-eyebrow">向下滚动切换 · 点击作品走近看</span>
                 )}
               </div>
             </div>

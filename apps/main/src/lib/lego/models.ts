@@ -240,7 +240,13 @@ export function buildHeroWorld(): PieceDef[] {
 /* 服务与作品模型                                                      */
 /* ------------------------------------------------------------------ */
 
-export type ModelKind = "computer" | "interface" | "architecture" | "abstract" | "consulting";
+export type ModelKind =
+  | "computer"
+  | "interface"
+  | "architecture"
+  | "abstract"
+  | "consulting"
+  | "figure";
 
 /** 乐高电脑：Web Development */
 export function buildComputer(group = "model", order: [number, number] = [0, 1]): PieceDef[] {
@@ -376,6 +382,31 @@ export function buildConsulting(group = "model", order: [number, number] = [0, 1
   return kit.finish(order);
 }
 
+/** 展示台上的手办：手办与摆件 */
+export function buildFigure(group = "model", order: [number, number] = [0, 1]): PieceDef[] {
+  const span = order[1] - order[0];
+  const kit = new Kit(`figure-${group}`, group);
+
+  // 展台：白色底板 + 灰色台座，四色只做点缀（摆件都落在底板边缘，不与台座穿插）
+  kit.add(tileKey(9, 7, 1), C.white, [0, 0.2, 0]);
+  kit.add(tileKey(5, 4, 1), C.grey, [0, 0.6, 0]);
+  kit.add(roundKey(0.3, 0.3), C.yellow, [3.5, 0.55, 2.7]);
+  kit.add(domeKey(0.7), C.blue, [-3.5, 0.75, -2.7]);
+  kit.add(tileKey(1, 1, 1), C.red, [3.5, 0.6, -2.6], { scale: [0.9, 1, 0.9] });
+
+  const pieces = kit.finish([order[0], order[0] + span * 0.3]);
+  pieces.push(
+    ...buildMinifig({
+      origin: [0, 0.8, 0],
+      suit: C.blue,
+      accent: C.yellow,
+      idPrefix: `figure-mini-${group}`,
+      order: [order[0] + span * 0.3, order[1]],
+    }),
+  );
+  return pieces;
+}
+
 export function buildModel(kind: ModelKind, group = "model", order: [number, number] = [0, 1]) {
   switch (kind) {
     case "computer":
@@ -388,5 +419,7 @@ export function buildModel(kind: ModelKind, group = "model", order: [number, num
       return buildAbstract(group, order);
     case "consulting":
       return buildConsulting(group, order);
+    case "figure":
+      return buildFigure(group, order);
   }
 }

@@ -51,11 +51,11 @@ export default function PlaygroundSection() {
     <section className="lc-section" id="playground">
       <div className="lc-container">
         <Reveal>
-          <p className="lc-eyebrow">Playground · Optional</p>
-          <h2 className="lc-h2 mt-5 max-w-[18ch]">Move the bricks. Build something.</h2>
+          <p className="lc-eyebrow">互动区 · 可跳过</p>
+          <h2 className="lc-h2 mt-5 max-w-[18ch]">拖一拖，自己拼一个。</h2>
           <p className="lc-lead mt-6 max-w-[54ch]">
-            这是一个可选的互动区：拖动积木、点击弹跳，把四块积木拼到发光的拼接位上。不想玩可以直接跳过，
-            不影响下面的内容。
+            打印件拿到手也是要拼的。这里可以先试试手感：拖动积木、点击弹跳，把四块积木拼到发光的拼接位上。
+            不想玩可以直接跳过，不影响下面的内容。
           </p>
         </Reveal>
 
@@ -75,17 +75,15 @@ export default function PlaygroundSection() {
           </LazyCanvas>
 
           <div className="pointer-events-none absolute inset-x-5 top-5 flex flex-wrap items-start justify-between gap-3">
-            <span className="lc-tag">Drag · Click to bounce · Snap 4 pieces</span>
+            <span className="lc-tag">拖动 · 点击弹跳 · 拼上 4 块</span>
             {completed && (
-              <span className="lc-tag !bg-[var(--ink)] !text-white">
-                All bricks snapped. Nice build.
-              </span>
+              <span className="lc-tag !bg-[var(--ink)] !text-white">拼好了，就是这个手感。</span>
             )}
           </div>
 
           <div className="pointer-events-none absolute inset-x-5 bottom-5 flex items-center justify-between gap-3">
             <span className="lc-eyebrow">
-              {progress.placed} / {progress.total} snapped
+              已拼上 {progress.placed} / {progress.total}
             </span>
             <button
               className="lc-tag pointer-events-auto cursor-pointer"
@@ -96,7 +94,7 @@ export default function PlaygroundSection() {
               type="button"
             >
               <RotateCcw className="size-3.5" strokeWidth={1.8} />
-              Reset
+              重置
             </button>
           </div>
         </div>

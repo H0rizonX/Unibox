@@ -38,7 +38,7 @@ function ServiceCard({ service, active, open, onToggle, onHover }: ServiceCardPr
         onClick={onToggle}
         type="button"
       >
-        {open ? "Hide details" : "View details"}
+        {open ? "收起" : "查看交付内容"}
         <ArrowUpRight
           className={`size-4 transition-transform duration-300 ${open ? "rotate-90" : ""}`}
           strokeWidth={1.6}
@@ -73,10 +73,10 @@ export default function ServicesSection() {
     <section className="lc-section" id="services">
       <div className="lc-container">
         <Reveal>
-          <p className="lc-eyebrow">Services</p>
-          <h2 className="lc-h2 mt-5 max-w-[14ch]">What I Can Build.</h2>
+          <p className="lc-eyebrow">接单范围</p>
+          <h2 className="lc-h2 mt-5 max-w-[14ch]">能打什么，怎么打。</h2>
           <p className="lc-lead mt-6 max-w-[48ch]">
-            五个方向，一套方法：从想法到上线，由同一个人负责设计与实现。点击卡片查看交付内容。
+            从一张图、一个想法，到拿在手里的成品，全程我一个人跟进。点开卡片看包含哪些内容。
           </p>
         </Reveal>
 

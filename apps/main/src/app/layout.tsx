@@ -5,16 +5,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Horizon — LEGO CREATOR",
-    template: "%s · LEGO CREATOR",
+    default: "Horizon · 3D 打印接单",
+    template: "%s · Horizon 3D 打印",
   },
   description:
-    "Horizon 的个人接单网站：Web Development、UI/UX Design、3D Modeling、Creative Coding 与技术咨询。一个由积木搭建的创意世界。",
+    "Horizon 的 3D 打印接单站：按图代打印、定制建模、树脂手办、外壳与替换件、小批量打样。一个由积木搭建的接单世界。",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="zh-CN">
       <body className="min-h-svh bg-[var(--paper)] text-[var(--ink)] antialiased">
         <SiteNav />
         <SmoothScroll>{children}</SmoothScroll>

@@ -68,15 +68,15 @@ function OrderCard({
 
         <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-black/6 pt-5">
           <div>
-            <dt className="lc-eyebrow">Queue</dt>
+            <dt className="lc-eyebrow">排队</dt>
             <dd className="mt-1.5 text-sm font-medium">#{order.queuePosition}</dd>
           </div>
           <div>
-            <dt className="lc-eyebrow">Starts</dt>
+            <dt className="lc-eyebrow">开工</dt>
             <dd className="mt-1.5 text-sm font-medium">{order.startDate}</dd>
           </div>
           <div>
-            <dt className="lc-eyebrow">Done</dt>
+            <dt className="lc-eyebrow">交付</dt>
             <dd className="mt-1.5 text-sm font-medium">{order.endDate}</dd>
           </div>
         </dl>
@@ -97,7 +97,7 @@ function OrderDetail({ order, onClose }: { order: Order; onClose: () => void }) 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
-        aria-label="Close order details"
+        aria-label="关闭订单详情"
         className="absolute inset-0 cursor-default bg-black/25 backdrop-blur-sm"
         onClick={onClose}
         type="button"
@@ -120,7 +120,7 @@ function OrderDetail({ order, onClose }: { order: Order; onClose: () => void }) 
             </p>
           </div>
           <button
-            aria-label="Close"
+            aria-label="关闭"
             className="lc-tag cursor-pointer"
             onClick={onClose}
             type="button"
@@ -133,15 +133,15 @@ function OrderDetail({ order, onClose }: { order: Order; onClose: () => void }) 
 
         <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-black/6 pt-5">
           <div>
-            <dt className="lc-eyebrow">Queue</dt>
+            <dt className="lc-eyebrow">排队</dt>
             <dd className="mt-1.5 text-sm font-medium">#{order.queuePosition}</dd>
           </div>
           <div>
-            <dt className="lc-eyebrow">Est. start</dt>
+            <dt className="lc-eyebrow">预计开工</dt>
             <dd className="mt-1.5 text-sm font-medium">{order.startDate}</dd>
           </div>
           <div>
-            <dt className="lc-eyebrow">Est. finish</dt>
+            <dt className="lc-eyebrow">预计交付</dt>
             <dd className="mt-1.5 text-sm font-medium">{order.endDate}</dd>
           </div>
         </dl>
@@ -156,7 +156,7 @@ function OrderDetail({ order, onClose }: { order: Order; onClose: () => void }) 
 
         {/* biome-ignore lint/a11y/useValidAnchor: 页内导航到联系表单，同时关闭浮层 */}
         <a className="lc-btn mt-8 w-full" href="#contact" onClick={onClose}>
-          Start a similar project
+          我也想打一个类似的
           <ArrowUpRight className="size-4" strokeWidth={1.6} />
         </a>
       </div>
@@ -340,8 +340,8 @@ export default function OrdersSection() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="lc-eyebrow">Current Orders</p>
-              <h2 className="lc-h2 mt-5 max-w-[16ch]">Currently In Progress.</h2>
+              <p className="lc-eyebrow">当前队列</p>
+              <h2 className="lc-h2 mt-5 max-w-[16ch]">正在排队的单子。</h2>
             </div>
             <p className="flex items-center gap-2 text-sm text-[var(--ink-2)]">
               <span className="lc-demo">DEMO</span>
@@ -380,7 +380,7 @@ export default function OrdersSection() {
       {/* 积木轨道：既是进度指示，也是可点击的切换器 */}
       <div className="lc-container mt-10 flex items-center justify-center gap-5">
         <button
-          aria-label="Previous order"
+          aria-label="上一单"
           className="lc-tag cursor-pointer"
           onClick={() => goTo(index - 1)}
           type="button"
@@ -391,7 +391,7 @@ export default function OrdersSection() {
         <div className="flex items-center gap-2.5">
           {ORDERS.map((order, i) => (
             <button
-              aria-label={`Go to ${order.project}`}
+              aria-label={`查看 ${order.project}`}
               className="group relative cursor-pointer pt-2"
               key={order.id}
               onClick={() => goTo(i)}
@@ -419,7 +419,7 @@ export default function OrdersSection() {
         </div>
 
         <button
-          aria-label="Next order"
+          aria-label="下一单"
           className="lc-tag cursor-pointer"
           onClick={() => goTo(index + 1)}
           type="button"

@@ -35,16 +35,14 @@ export default function AboutSection() {
       <div className="lc-container grid gap-14 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-6">
           <Reveal>
-            <p className="lc-eyebrow">About</p>
-            <h2 className="lc-h2 mt-5 max-w-[16ch]">The Mind Behind The Bricks.</h2>
+            <p className="lc-eyebrow">关于我</p>
+            <h2 className="lc-h2 mt-5 max-w-[16ch]">一个人，几台机器。</h2>
             <p className="lc-lead mt-6">
               我是
-              Horizon，一名独立创意开发者。八年时间，我一直在做同一件事：把复杂的想法拆成一块块可以
-              拼装的小积木，再把它们拼成一个能上线、能被记住的产品。
+              Horizon，自己开机器接单：建模、代打印、手办、外壳、零件都做。机器是我的，但每一件都要过我这双手。
             </p>
             <p className="lc-lead mt-4">
-              设计、3D
-              与工程由同一个人完成，这意味着想法不会在交接中走样，也意味着你可以直接和做东西的人沟通。
+              从看文件、报价、修模型，到打印、打磨、寄出，都由同一个人完成——你不用和客服、工厂、快递三个人重复讲同一件事。
             </p>
           </Reveal>
 
@@ -105,7 +103,7 @@ export default function AboutSection() {
             <div className="mt-5 border-t border-black/6 pt-5">
               <p className="text-sm font-semibold">{active.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">{active.detail}</p>
-              <p className="lc-eyebrow mt-4">Click the bricks or the tags above</p>
+              <p className="lc-eyebrow mt-4">点击积木或上方标签查看</p>
             </div>
           </div>
         </div>

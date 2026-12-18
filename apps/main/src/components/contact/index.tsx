@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Magnetic } from "@/components/motion/magnetic";
 import { Reveal } from "@/components/motion/reveal";
-import { AVAILABILITY, BUDGET_RANGES, PROJECT_TYPES } from "@/lib/data/site";
+import { AVAILABILITY, BUDGET_RANGES, PROJECT_TYPES, XIANYU_STORE } from "@/lib/data/site";
 import BrickFrame from "./brick-frame";
 
 interface FormState {
@@ -92,14 +92,14 @@ export default function ContactSection() {
       <div className="lc-container grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Reveal>
-            <p className="lc-eyebrow">Contact</p>
+            <p className="lc-eyebrow">联系我</p>
             <h2 className="lc-h2 mt-5">
-              Have an Idea?
+              有图就发我。
               <br />
-              Let&apos;s Build It.
+              没图也行。
             </h2>
             <p className="lc-lead mt-6 max-w-[40ch]">
-              告诉我你想做什么，我会回复一份清晰的方案：范围、时间与报价。平均响应时间{" "}
+              告诉我你想打什么、多大、用在哪儿，我会回复一份清楚的答复：能不能打、多少钱、多久能寄出。平均响应时间{" "}
               {AVAILABILITY.responseTime}。
             </p>
           </Reveal>
@@ -110,7 +110,7 @@ export default function ContactSection() {
               <p className="text-sm font-medium">{AVAILABILITY.statusLabel}</p>
             </div>
             <p className="text-sm text-[var(--ink-2)]">{AVAILABILITY.nextSlot}</p>
-            <p className="text-sm text-[var(--ink-2)]">hello@horizon.studio</p>
+            <p className="text-sm text-[var(--ink-2)]">闲鱼搜「{XIANYU_STORE.name}」也行</p>
           </div>
         </div>
 
@@ -118,13 +118,13 @@ export default function ContactSection() {
           <form className="lc-card p-8 md:p-10" onSubmit={handleSubmit}>
             <div className="space-y-8">
               <Chips
-                label="Project Type"
+                label="要做什么"
                 onChange={update("type")}
                 options={PROJECT_TYPES}
                 value={form.type}
               />
               <Chips
-                label="Budget"
+                label="预算"
                 onChange={update("budget")}
                 options={BUDGET_RANGES}
                 value={form.budget}
@@ -132,13 +132,13 @@ export default function ContactSection() {
 
               <div>
                 <label className="lc-eyebrow block" htmlFor="description">
-                  Project Description
+                  需求说明
                 </label>
                 <textarea
                   className="mt-3 w-full resize-none rounded-2xl bg-[var(--paper)] p-4 text-sm leading-relaxed outline-none transition-shadow focus:shadow-[inset_0_0_0_1.5px_var(--ink)]"
                   id="description"
                   onChange={(event) => update("description")(event.target.value)}
-                  placeholder="目标、参考站点、期望上线时间……"
+                  placeholder="要打什么、尺寸多大、用在哪儿、有没有现成的模型文件……"
                   rows={4}
                   value={form.description}
                 />
@@ -147,25 +147,25 @@ export default function ContactSection() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="lc-eyebrow block" htmlFor="name">
-                    Your Name
+                    怎么称呼你
                   </label>
                   <input
                     className="mt-3 w-full rounded-2xl bg-[var(--paper)] px-4 py-3.5 text-sm outline-none transition-shadow focus:shadow-[inset_0_0_0_1.5px_var(--ink)]"
                     id="name"
                     onChange={(event) => update("name")(event.target.value)}
-                    placeholder="Alex"
+                    placeholder="阿哲"
                     value={form.name}
                   />
                 </div>
                 <div>
                   <label className="lc-eyebrow block" htmlFor="email">
-                    Email
+                    邮箱
                   </label>
                   <input
                     className="mt-3 w-full rounded-2xl bg-[var(--paper)] px-4 py-3.5 text-sm outline-none transition-shadow focus:shadow-[inset_0_0_0_1.5px_var(--ink)]"
                     id="email"
                     onChange={(event) => update("email")(event.target.value)}
-                    placeholder="alex@company.com"
+                    placeholder="name@example.com"
                     type="email"
                     value={form.email}
                   />
@@ -187,10 +187,10 @@ export default function ContactSection() {
                   {submitted ? (
                     <>
                       <Check className="size-4" strokeWidth={2} />
-                      Message sent — talk soon
+                      已收到，等我回复
                     </>
                   ) : (
-                    "Let's Build Together"
+                    "发给我，等报价"
                   )}
                 </button>
               </Magnetic>
@@ -198,7 +198,7 @@ export default function ContactSection() {
 
             <p className="mt-12 text-center text-xs text-[var(--ink-2)]">
               {submitted
-                ? "已收到，我会在 4 小时内回复。演示站点不会真实发送邮件。"
+                ? "已收到，我会尽快回复报价。演示站点不会真实发送邮件。"
                 : "表单为演示用途，不会真实发送邮件。"}
             </p>
           </form>
