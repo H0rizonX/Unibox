@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Magnetic } from "@/components/motion/magnetic";
 import { AVAILABILITY, CREATOR } from "@/lib/data/site";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { runtimeStore } from "@/lib/runtime";
 import HeroScene from "./hero-scene";
 import { heroStore, requestReplay, requestSkip, useHero } from "./store";
+import XianyuModal from "./xianyu-modal";
 
 const QUEUE_SLOTS = Array.from({ length: AVAILABILITY.queueLimit }, (_, index) => ({
   id: `slot-${index}`,
@@ -24,11 +25,11 @@ const HERO_COPY = {
   responseLabel: "多久回话",
   response: "4 小时内",
   nextSlot: "下一个空档 · 两周后",
-  cta: "发模型给我",
+  cta: "联系我",
   secondary: "看看之前打的",
 } as const;
 
-function StatusPanel() {
+function StatusPanel({ onContact }: { onContact: () => void }) {
   const filled = AVAILABILITY.queue;
   return (
     <div className="lc-card border border-white/70 bg-white/78 p-6 backdrop-blur-md">
@@ -80,9 +81,9 @@ function StatusPanel() {
       </dl>
 
       <Magnetic className="mt-6">
-        <a className="lc-btn w-full" href="#contact">
+        <button className="lc-btn w-full" onClick={onContact} type="button">
           {HERO_COPY.cta}
-        </a>
+        </button>
       </Magnetic>
       <p className="mt-3 text-center text-xs text-[var(--ink-2)]">{HERO_COPY.nextSlot}</p>
     </div>
@@ -94,7 +95,10 @@ export default function HeroSection() {
   const progress = useHero((state) => state.progress);
   const contentRef = useRef<HTMLDivElement>(null);
   const [forceReveal, setForceReveal] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const revealed = status === "done" || forceReveal;
+  const openContact = useCallback(() => setContactOpen(true), []);
+  const closeContact = useCallback(() => setContactOpen(false), []);
 
   // 拼装只是开场演出：超过 4 秒仍未完成（慢设备）也直接揭示标题，不阻塞浏览
   useEffect(() => {
@@ -181,9 +185,13 @@ export default function HeroSection() {
             data-hero-reveal
           >
             <Magnetic>
-              <a className="lc-btn !px-6 !py-3.5 sm:!px-8 sm:!py-4" href="#contact">
+              <button
+                className="lc-btn !px-6 !py-3.5 sm:!px-8 sm:!py-4"
+                onClick={openContact}
+                type="button"
+              >
                 {HERO_COPY.cta}
-              </a>
+              </button>
             </Magnetic>
             <Magnetic>
               <a className="lc-btn lc-btn--ghost !px-6 !py-3.5 sm:!px-8 sm:!py-4" href="#work">
@@ -199,7 +207,7 @@ export default function HeroSection() {
         </div>
 
         <aside className="pointer-events-auto order-3 w-full max-w-[320px] lg:col-span-3 lg:col-start-10 lg:max-w-none lg:justify-self-end">
-          <StatusPanel />
+          <StatusPanel onContact={openContact} />
         </aside>
       </div>
 
@@ -243,6 +251,9 @@ export default function HeroSection() {
           </div>
         </div>
       </div>
+
+      {/* 闲鱼店铺弹窗：点「联系我」弹出 */}
+      <XianyuModal onClose={closeContact} open={contactOpen} />
     </section>
   );
 }

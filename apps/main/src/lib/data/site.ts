@@ -331,3 +331,29 @@ export const PROJECT_TYPES = [
 ];
 
 export const BUDGET_RANGES = ["< $5k", "$5k – $10k", "$10k – $25k", "$25k+", "Not sure yet"];
+
+/* ------------------------------------------------------------------ */
+/* 闲鱼店铺（首屏「联系我」弹窗）                                       */
+/* ------------------------------------------------------------------ */
+
+export interface XianyuStore {
+  /** 店铺名 */
+  name: string;
+  /** 闲鱼号：复制后在闲鱼里搜就能找到 */
+  id: string;
+  /** 店铺链接。留空则不显示「去闲鱼店铺」按钮 */
+  url: string;
+  /** 店铺二维码图片路径（放在 public/ 下）。留空则不展示二维码 */
+  qr: string;
+  /** 弹窗里的一句话说明 */
+  note: string;
+}
+
+// TODO: 换成你的真实店铺信息
+export const XIANYU_STORE: XianyuStore = {
+  name: "Horizon 的 3D 打印小铺",
+  id: "在这里填闲鱼号",
+  url: "",
+  qr: "",
+  note: "闲鱼上搜店铺名就能找到我。发模型、聊价格都在那边，回得比这边快。",
+};
