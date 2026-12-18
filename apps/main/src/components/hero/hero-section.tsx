@@ -13,29 +13,46 @@ const QUEUE_SLOTS = Array.from({ length: AVAILABILITY.queueLimit }, (_, index) =
   position: index,
 }));
 
+/* 首屏文案：只服务「我在接单」这一屏，不改动其他区块共用的 AVAILABILITY 数据 */
+const HERO_COPY = {
+  eyebrow: "接单中 · 3D 打印",
+  title: ["接定制，", "也接代打印。"],
+  status: "接单中，定制和代打印都接",
+  online: "开机",
+  offline: "停机",
+  queueLabel: "当前队列",
+  responseLabel: "多久回话",
+  response: "4 小时内",
+  nextSlot: "下一个空档 · 两周后",
+  cta: "发模型给我",
+  secondary: "看看之前打的",
+} as const;
+
 function StatusPanel() {
   const filled = AVAILABILITY.queue;
   return (
     <div className="lc-card border border-white/70 bg-white/78 p-6 backdrop-blur-md">
       <div className="flex items-center justify-between">
-        <p className="lc-eyebrow">Availability</p>
+        <p className="lc-eyebrow">接单状态</p>
         {AVAILABILITY.source === "demo" && <span className="lc-demo">DEMO</span>}
       </div>
 
       <div className="mt-5 flex items-center gap-3">
         <span className="lc-dot" />
-        <p className="text-sm font-medium">{AVAILABILITY.statusLabel}</p>
+        <p className="text-sm font-medium">{HERO_COPY.status}</p>
       </div>
 
       <dl className="mt-6 space-y-4 border-t border-black/6 pt-5">
         <div className="flex items-baseline justify-between">
-          <dt className="lc-eyebrow">Online Status</dt>
-          <dd className="text-sm font-medium">{AVAILABILITY.online ? "Online" : "Offline"}</dd>
+          <dt className="lc-eyebrow">机器</dt>
+          <dd className="text-sm font-medium">
+            {AVAILABILITY.online ? HERO_COPY.online : HERO_COPY.offline}
+          </dd>
         </div>
 
         <div>
           <div className="flex items-baseline justify-between">
-            <dt className="lc-eyebrow">Current Queue</dt>
+            <dt className="lc-eyebrow">{HERO_COPY.queueLabel}</dt>
             <dd className="text-sm font-medium">
               {filled} <span className="text-[var(--ink-2)]">/ {AVAILABILITY.queueLimit}</span>
             </dd>
@@ -57,17 +74,17 @@ function StatusPanel() {
         </div>
 
         <div className="flex items-baseline justify-between">
-          <dt className="lc-eyebrow">Avg. Response</dt>
-          <dd className="text-sm font-medium">{AVAILABILITY.responseTime}</dd>
+          <dt className="lc-eyebrow">{HERO_COPY.responseLabel}</dt>
+          <dd className="text-sm font-medium">{HERO_COPY.response}</dd>
         </div>
       </dl>
 
       <Magnetic className="mt-6">
         <a className="lc-btn w-full" href="#contact">
-          Check My Availability
+          {HERO_COPY.cta}
         </a>
       </Magnetic>
-      <p className="mt-3 text-center text-xs text-[var(--ink-2)]">{AVAILABILITY.nextSlot}</p>
+      <p className="mt-3 text-center text-xs text-[var(--ink-2)]">{HERO_COPY.nextSlot}</p>
     </div>
   );
 }
@@ -126,15 +143,17 @@ export default function HeroSection() {
     <section className="relative flex min-h-svh w-full flex-col overflow-hidden lg:block" id="top">
       <div className="lc-container pointer-events-none relative z-10 flex min-h-svh flex-col justify-between gap-8 pt-28 pb-24 lg:grid lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-24 lg:pb-20">
         <div className="pointer-events-auto order-1 lg:col-span-4" ref={contentRef}>
-          <p className="lc-eyebrow">LEGO CREATOR</p>
+          <p className="lc-eyebrow">{HERO_COPY.eyebrow}</p>
           <h1
-            className={`lc-display mt-6 transition-opacity ${revealed ? "" : "opacity-0"}`}
+            className={`lc-display lc-display--zh mt-6 transition-opacity ${revealed ? "" : "opacity-0"}`}
             data-hero-reveal
           >
-            Hi, I&apos;m Horizon.
+            {HERO_COPY.title[0]}
+            <br />
+            {HERO_COPY.title[1]}
           </h1>
           <p
-            className={`mt-6 max-w-[24ch] text-xl leading-snug font-medium transition-opacity ${
+            className={`mt-6 max-w-[15em] text-lg leading-relaxed text-[var(--ink-2)] transition-opacity ${
               revealed ? "" : "opacity-0"
             }`}
             data-hero-reveal
@@ -162,13 +181,13 @@ export default function HeroSection() {
             data-hero-reveal
           >
             <Magnetic>
-              <a className="lc-btn !px-6 !py-3.5 sm:!px-8 sm:!py-4" href="#work">
-                Explore My Work
+              <a className="lc-btn !px-6 !py-3.5 sm:!px-8 sm:!py-4" href="#contact">
+                {HERO_COPY.cta}
               </a>
             </Magnetic>
             <Magnetic>
-              <a className="lc-btn lc-btn--ghost !px-6 !py-3.5 sm:!px-8 sm:!py-4" href="#contact">
-                Start a Project
+              <a className="lc-btn lc-btn--ghost !px-6 !py-3.5 sm:!px-8 sm:!py-4" href="#work">
+                {HERO_COPY.secondary}
               </a>
             </Magnetic>
           </div>

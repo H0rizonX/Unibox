@@ -6,8 +6,8 @@ import type { ModelKind } from "@/lib/lego/models";
 
 export const CREATOR = {
   name: "Horizon",
-  tagline: "Building ideas, one brick at a time.",
-  skills: ["3D Modeling", "UI Design", "Creative Coding", "Web Development"],
+  tagline: "手办、外壳、零件都能打。有模型直接发我，没模型我先帮你建。",
+  skills: ["定制建模", "代打印", "单件起接", "PLA / PETG / 树脂", "小批量"],
 } as const;
 
 export interface Availability {
