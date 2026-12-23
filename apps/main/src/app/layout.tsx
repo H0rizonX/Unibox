@@ -1,23 +1,27 @@
 import type { Metadata } from "next";
-import SiteNav from "@/components/site-nav";
-import SmoothScroll from "@/components/motion/smooth-scroll";
+import SiteFooter from "@/components/site-footer";
+import SiteHeader from "@/components/site-header";
+import ToastProvider from "@/components/toast-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Horizon · 3D 打印接单",
-    template: "%s · Horizon 3D 打印",
+    default: "Print3D — 让创意成为现实",
+    template: "%s · Print3D",
   },
   description:
-    "Horizon 的 3D 打印接单站：按图代打印、定制建模、树脂手办、外壳与替换件、小批量打样。一个由积木搭建的接单世界。",
+    "从灵感草图到精细成品。提供专业的 3D 建模与打印服务，让每一个好想法，都有被实现的可能。",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-CN">
-      <body className="min-h-svh bg-[var(--paper)] text-[var(--ink)] antialiased">
-        <SiteNav />
-        <SmoothScroll>{children}</SmoothScroll>
+      <body>
+        <ToastProvider>
+          <SiteHeader />
+          <main className="wrap">{children}</main>
+          <SiteFooter />
+        </ToastProvider>
       </body>
     </html>
   );

@@ -6,6 +6,3 @@ allowBuilds:
   '@prisma/engines': true
   esbuild: true
   prisma: true
-# drei 间接依赖的 stats-gl 锁定了 @types/three@0.163，会与 three@0.187 的类型冲突
-overrides:
-  '@types/three': 0.187.0

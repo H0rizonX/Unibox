@@ -22,7 +22,7 @@
   },
   "css": {
     "parser": {
-      "tailwindDirectives": true
+      "tailwindDirectives": false
     }
   },
   "linter": {
